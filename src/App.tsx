@@ -4,8 +4,13 @@
  */
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { AlertCircle, AlertTriangle, CheckCircle2, LogOut, Pencil, X } from 'lucide-react';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  signOut,
+  type User,
+} from 'firebase/auth';
+import { AlertCircle, AlertTriangle, CheckCircle2, LogOut, MailCheck, Pencil, RefreshCw, X } from 'lucide-react';
 import { auth } from './lib/firebase';
 import {
   createReportRecord,
@@ -61,10 +66,13 @@ function getInitialDarkMode(): boolean {
   return false;
 }
 
-function TutorFlowWorkspace() {
+function GuruLogWorkspace() {
   const [darkMode, setDarkMode] = useState<boolean>(getInitialDarkMode);
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
+  const [emailVerifiedState, setEmailVerifiedState] = useState(false);
+  const [verifyBusy, setVerifyBusy] = useState(false);
+  const [verifyMessage, setVerifyMessage] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [dataLoading, setDataLoading] = useState(false);
 
   const [activePage, setActivePage] = useState<NavPage>('dashboard');
@@ -138,8 +146,10 @@ function TutorFlowWorkspace() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (fbUser) => {
       setUser(fbUser);
+      setEmailVerifiedState(Boolean(fbUser?.emailVerified));
+      setVerifyMessage(null);
       setAuthReady(true);
-      if (fbUser) {
+      if (fbUser && fbUser.emailVerified) {
         void loadWorkspace(fbUser);
       } else {
         setProfile(null);
@@ -369,6 +379,124 @@ function TutorFlowWorkspace() {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((v) => !v)}
       />
+    );
+  }
+
+  // Require email verification for Email/Password accounts before reading/writing Firestore
+  if (!emailVerifiedState) {
+    const handleResendVerification = async () => {
+      setVerifyBusy(true);
+      setVerifyMessage(null);
+      try {
+        await sendEmailVerification(user);
+        setVerifyMessage({
+          kind: 'success',
+          text: `Verification link sent to ${user.email || 'your email'}. Please check your inbox and spam folder.`,
+        });
+      } catch (err) {
+        setVerifyMessage({
+          kind: 'error',
+          text: err instanceof Error ? err.message : 'Unable to send verification email right now.',
+        });
+      } finally {
+        setVerifyBusy(false);
+      }
+    };
+
+    const handleCheckVerified = async () => {
+      setVerifyBusy(true);
+      setVerifyMessage(null);
+      try {
+        await user.reload();
+        if (user.emailVerified) {
+          await user.getIdToken(true);
+          setEmailVerifiedState(true);
+          await loadWorkspace(user);
+        } else {
+          setVerifyMessage({
+            kind: 'error',
+            text: 'Your email is not verified yet. Open the link we sent to your inbox, then click this button again.',
+          });
+        }
+      } catch (err) {
+        setVerifyMessage({
+          kind: 'error',
+          text: err instanceof Error ? err.message : 'Unable to refresh verification status.',
+        });
+      } finally {
+        setVerifyBusy(false);
+      }
+    };
+
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+        <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 space-y-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
+              <img
+                src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                alt="guruLog AI logo"
+                className="h-full w-full object-cover object-center scale-[1.22]"
+              />
+            </span>
+            <div>
+              <h1 className="font-display text-lg font-bold text-slate-900 dark:text-white">
+                Verify your email
+              </h1>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                guruLog AI security check
+              </p>
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            To protect your students&rsquo; and parents&rsquo; records, please verify{' '}
+            <strong className="text-slate-900 dark:text-white">{user.email}</strong> by clicking the link we sent to your inbox before accessing your workspace.
+          </p>
+
+          {verifyMessage && (
+            <div
+              role={verifyMessage.kind === 'error' ? 'alert' : 'status'}
+              className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                verifyMessage.kind === 'error'
+                  ? 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/50 dark:bg-rose-950/50 dark:text-rose-200'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200'
+              }`}
+            >
+              {verifyMessage.text}
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            <Button size="lg" className="w-full" onClick={handleCheckVerified} disabled={verifyBusy}>
+              <MailCheck className="h-4 w-4" />
+              {verifyBusy ? 'Checking...' : "I've Verified — Continue"}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="default"
+              className="w-full"
+              onClick={handleResendVerification}
+              disabled={verifyBusy}
+            >
+              <RefreshCw className="h-4 w-4" />
+              Resend Verification Email
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="w-full text-slate-600 dark:text-slate-400"
+              onClick={handleSignOut}
+              disabled={verifyBusy}
+            >
+              <LogOut className="h-4 w-4" />
+              Sign Out &amp; Use Google Instead
+            </Button>
+          </div>
+        </div>
+      </div>
     );
   }
 
@@ -638,7 +766,7 @@ function TutorFlowWorkspace() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <TutorFlowWorkspace />
+      <GuruLogWorkspace />
     </ErrorBoundary>
   );
 }

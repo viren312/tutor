@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
@@ -88,6 +89,11 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
         const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
         if (displayName.trim()) {
           await updateProfile(cred.user, { displayName: displayName.trim() });
+        }
+        try {
+          await sendEmailVerification(cred.user);
+        } catch {
+          // Verification email can also be resent from the verification gate screen.
         }
       } else {
         await signInWithEmailAndPassword(auth, email.trim(), password);

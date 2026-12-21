@@ -110,9 +110,15 @@ export function ProgressReportsView({
         }),
       });
 
-      const data = (await res.json()) as { message?: string; error?: string };
+      const rawText = await res.text();
+      let data: { message?: string; error?: string } = {};
+      try {
+        data = JSON.parse(rawText) as { message?: string; error?: string };
+      } catch {
+        data = {};
+      }
       if (!res.ok || !data.message) {
-        throw new Error(data.error || 'Failed to generate WhatsApp report.');
+        throw new Error(data.error || 'Failed to generate WhatsApp report. Please try again.');
       }
 
       setGeneratedMessage(data.message);
