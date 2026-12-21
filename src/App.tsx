@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { GraduationCap, AlertCircle, CheckCircle2, Pencil, X } from 'lucide-react';
+import { GraduationCap, AlertCircle, CheckCircle2, LogOut, Pencil, X } from 'lucide-react';
 import { auth } from './lib/firebase';
 import {
   createReportRecord,
@@ -44,6 +44,8 @@ import { StudentFormModal } from './components/modals/StudentFormModal';
 import { UpiSettingsModal } from './components/modals/UpiSettingsModal';
 import { UpiReminderModal } from './components/modals/UpiReminderModal';
 import { PrintableReportCardModal } from './components/modals/PrintableReportCardModal';
+import { Dialog } from './components/ui/dialog';
+import { Button } from './components/ui/button';
 
 const THEME_STORAGE_KEY = 'tutorflow_theme';
 
@@ -80,6 +82,8 @@ function TutorFlowWorkspace() {
     student: Student | null;
     remarks: string;
   }>({ student: null, remarks: '' });
+  const [signOutConfirmOpen, setSignOutConfirmOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   // Inline notification banner
   const [banner, setBanner] = useState<{
@@ -167,9 +171,15 @@ function TutorFlowWorkspace() {
   );
 
   const handleSignOut = async () => {
-    await signOut(auth);
-    setActivePage('dashboard');
-    setBanner(null);
+    setSigningOut(true);
+    try {
+      await signOut(auth);
+      setSignOutConfirmOpen(false);
+      setActivePage('dashboard');
+      setBanner(null);
+    } finally {
+      setSigningOut(false);
+    }
   };
 
   const handleOpenAddStudent = () => {
@@ -378,7 +388,7 @@ function TutorFlowWorkspace() {
         darkMode={darkMode}
         onToggleDarkMode={() => setDarkMode((v) => !v)}
         onOpenUpiSettings={() => setUpiSettingsOpen(true)}
-        onSignOut={handleSignOut}
+        onSignOut={() => setSignOutConfirmOpen(true)}
         pendingFeeCount={stats.pendingFeeCount}
       />
 
@@ -574,6 +584,46 @@ function TutorFlowWorkspace() {
         initialRemarks={reportCardState.remarks}
         onClose={() => setReportCardState({ student: null, remarks: '' })}
       />
+
+      <Dialog
+        open={signOutConfirmOpen}
+        onClose={() => {
+          if (!signingOut) setSignOutConfirmOpen(false);
+        }}
+        title="Sign out of guruLog AI?"
+        description="Are you sure you want to sign out? You will need to sign in again to access your students, attendance logs, and fee reminders."
+        maxWidthClassName="max-w-md"
+      >
+        <div className="space-y-4">
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+            Make sure you have saved any attendance changes before signing out.
+            {user.email && (
+              <p className="mt-1 font-medium text-amber-950 dark:text-amber-100">
+                Account: {user.email}
+              </p>
+            )}
+          </div>
+          <div className="flex justify-end gap-2.5">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setSignOutConfirmOpen(false)}
+              disabled={signingOut}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              onClick={handleSignOut}
+              disabled={signingOut}
+              className="bg-rose-600 text-white hover:bg-rose-700 dark:bg-rose-600 dark:text-white dark:hover:bg-rose-700"
+            >
+              <LogOut className="h-4 w-4" />
+              {signingOut ? 'Signing out...' : 'Yes, Sign Out'}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }
