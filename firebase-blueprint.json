@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "TutorProfile": {
+      "title": "TutorProfile",
+      "description": "Free TutorFlow AI tutor profile storing display name, institute name, currency, and direct UPI ID.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "instituteName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "currency": {
+          "type": "string",
+          "enum": ["INR", "USD"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "displayName", "instituteName", "email", "currency", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "Student record with batch, parent WhatsApp number, monthly fee, direct UPI info, and Paid/Due status.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "grade": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "batch": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "parentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "parentPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "parentEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "monthlyFee": {
+          "type": "number"
+        },
+        "feeStatus": {
+          "type": "string",
+          "enum": ["Paid", "Due", "Pending", "Overdue"]
+        },
+        "feePaidDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Active", "Paused"]
+        },
+        "joinedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "name", "grade", "subject", "parentName", "parentPhone", "monthlyFee", "feeStatus", "status", "joinedDate", "createdAt", "updatedAt"]
+    },
+    "SessionLog": {
+      "title": "SessionLog",
+      "description": "1-tap daily attendance entry, optional test score, homework status, and lesson notes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "batch": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "attendance": {
+          "type": "string",
+          "enum": ["Present", "Absent", "Late"]
+        },
+        "testScore": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "homeworkStatus": {
+          "type": "string",
+          "enum": ["Completed", "Pending"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "studentId", "studentName", "subject", "date", "attendance", "notes", "createdAt"]
+    },
+    "ProgressReport": {
+      "title": "ProgressReport",
+      "description": "AI-generated WhatsApp parent progress update saved for a student.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "period": {
+          "type": "string",
+          "enum": ["Weekly", "Monthly"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["WhatsApp", "Email"]
+        },
+        "rawNotes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "generatedMessage": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "studentId", "studentName", "period", "channel", "rawNotes", "generatedMessage", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/tutors/{tutorId}": {
+      "schema": { "$ref": "#/entities/TutorProfile" },
+      "description": "Authenticated tutor profile with direct UPI ID and studio preferences."
+    },
+    "/tutors/{tutorId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Student & batch roster scoped to the owning tutor."
+    },
+    "/tutors/{tutorId}/sessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/SessionLog" },
+      "description": "Daily attendance logs, optional test marks, and homework completion."
+    },
+    "/tutors/{tutorId}/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ProgressReport" },
+      "description": "Saved AI-generated parent WhatsApp progress updates."
+    }
+  }
+}

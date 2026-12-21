@@ -1,0 +1,173 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isTutorOwner(tutorId) {
+      return isVerified() && request.auth.uid == tutorId;
+    }
+
+    function isValidOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidTutorProfile(data, tutorId) {
+      return data.keys().hasAll(['ownerId', 'displayName', 'instituteName', 'email', 'currency', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'displayName', 'instituteName', 'email', 'phone', 'upiId', 'currency', 'plan', 'razorpayBaseLink', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == tutorId && data.ownerId == request.auth.uid
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.instituteName is string && data.instituteName.size() >= 1 && data.instituteName.size() <= 120
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && isValidOptionalString(data, 'phone', 32)
+        && isValidOptionalString(data, 'upiId', 120)
+        && isValidOptionalString(data, 'razorpayBaseLink', 240)
+        && (!( 'plan' in data) || (data.plan is string && data.plan in ['solo', 'pro']))
+        && data.currency is string && data.currency in ['INR', 'USD']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudent(data, tutorId) {
+      return data.keys().hasAll(['ownerId', 'name', 'grade', 'subject', 'parentName', 'parentPhone', 'monthlyFee', 'feeStatus', 'status', 'joinedDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'grade', 'subject', 'batch', 'parentName', 'parentPhone', 'parentEmail', 'upiId', 'monthlyFee', 'feeStatus', 'feePaidDate', 'status', 'joinedDate', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == tutorId && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.grade is string && data.grade.size() >= 1 && data.grade.size() <= 40
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80
+        && isValidOptionalString(data, 'batch', 80)
+        && data.parentName is string && data.parentName.size() >= 1 && data.parentName.size() <= 100
+        && data.parentPhone is string && data.parentPhone.size() >= 6 && data.parentPhone.size() <= 32
+        && isValidOptionalString(data, 'parentEmail', 160)
+        && isValidOptionalString(data, 'upiId', 120)
+        && isValidOptionalString(data, 'feePaidDate', 20)
+        && data.monthlyFee is number && data.monthlyFee >= 0 && data.monthlyFee <= 1000000
+        && data.feeStatus is string && data.feeStatus in ['Paid', 'Due', 'Pending', 'Overdue']
+        && data.status is string && data.status in ['Active', 'Paused']
+        && data.joinedDate is string && data.joinedDate.size() >= 1 && data.joinedDate.size() <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidSessionLog(data, tutorId) {
+      return data.keys().hasAll(['ownerId', 'studentId', 'studentName', 'subject', 'date', 'attendance', 'notes', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'studentId', 'studentName', 'batch', 'subject', 'date', 'durationMinutes', 'attendance', 'testScore', 'homeworkStatus', 'notes', 'createdAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == tutorId && data.ownerId == request.auth.uid
+        && data.studentId is string && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && isValidOptionalString(data, 'batch', 80)
+        && data.subject is string && data.subject.size() >= 1 && data.subject.size() <= 80
+        && data.date is string && data.date.size() >= 1 && data.date.size() <= 20
+        && (!('durationMinutes' in data) || (data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 480))
+        && data.attendance is string && data.attendance in ['Present', 'Absent', 'Late']
+        && isValidOptionalString(data, 'testScore', 100)
+        && (!('homeworkStatus' in data) || (data.homeworkStatus is string && data.homeworkStatus in ['Completed', 'Pending']))
+        && data.notes is string && data.notes.size() <= 600
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProgressReport(data, tutorId) {
+      return data.keys().hasAll(['ownerId', 'studentId', 'studentName', 'period', 'channel', 'rawNotes', 'generatedMessage', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'studentId', 'studentName', 'period', 'channel', 'rawNotes', 'generatedMessage', 'createdAt'])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == tutorId && data.ownerId == request.auth.uid
+        && data.studentId is string && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.period is string && data.period in ['Weekly', 'Monthly']
+        && data.channel is string && data.channel in ['WhatsApp', 'Email']
+        && data.rawNotes is string && data.rawNotes.size() <= 2000
+        && data.generatedMessage is string && data.generatedMessage.size() >= 1 && data.generatedMessage.size() <= 4000
+        && data.createdAt is timestamp;
+    }
+
+    match /tutors/{tutorId} {
+      allow get: if isValidId(tutorId) && isTutorOwner(tutorId);
+      allow create: if isValidId(tutorId)
+        && isTutorOwner(tutorId)
+        && isValidTutorProfile(incoming(), tutorId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(tutorId)
+        && isTutorOwner(tutorId)
+        && isValidTutorProfile(incoming(), tutorId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'instituteName', 'phone', 'upiId', 'currency', 'updatedAt']);
+      allow delete: if false;
+
+      match /students/{studentId} {
+        allow get: if isValidId(tutorId) && isValidId(studentId) && isTutorOwner(tutorId);
+        allow list: if isTutorOwner(tutorId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(tutorId) && isValidId(studentId)
+          && isTutorOwner(tutorId)
+          && isValidStudent(incoming(), tutorId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/tutors/$(tutorId));
+        allow update: if isValidId(tutorId) && isValidId(studentId)
+          && isTutorOwner(tutorId)
+          && isValidStudent(incoming(), tutorId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            (incoming().diff(existing()).affectedKeys().hasOnly(['name', 'grade', 'subject', 'batch', 'parentName', 'parentPhone', 'parentEmail', 'upiId', 'monthlyFee', 'status', 'updatedAt'])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly(['feeStatus', 'feePaidDate', 'updatedAt']))
+          );
+        allow delete: if isValidId(tutorId) && isValidId(studentId) && isTutorOwner(tutorId);
+      }
+
+      match /sessions/{sessionId} {
+        allow get: if isValidId(tutorId) && isValidId(sessionId) && isTutorOwner(tutorId);
+        allow list: if isTutorOwner(tutorId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(tutorId) && isValidId(sessionId)
+          && isTutorOwner(tutorId)
+          && isValidSessionLog(incoming(), tutorId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/tutors/$(tutorId)/students/$(incoming().studentId));
+        allow update: if isValidId(tutorId) && isValidId(sessionId)
+          && isTutorOwner(tutorId)
+          && isValidSessionLog(incoming(), tutorId)
+          && incoming().ownerId == existing().ownerId
+          && incoming().studentId == existing().studentId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['attendance', 'testScore', 'homeworkStatus', 'notes', 'durationMinutes']);
+        allow delete: if isValidId(tutorId) && isValidId(sessionId) && isTutorOwner(tutorId);
+      }
+
+      match /reports/{reportId} {
+        allow get: if isValidId(tutorId) && isValidId(reportId) && isTutorOwner(tutorId);
+        allow list: if isTutorOwner(tutorId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(tutorId) && isValidId(reportId)
+          && isTutorOwner(tutorId)
+          && isValidProgressReport(incoming(), tutorId)
+          && incoming().createdAt == request.time
+          && exists(/databases/$(database)/documents/tutors/$(tutorId)/students/$(incoming().studentId));
+        allow update: if false;
+        allow delete: if isValidId(tutorId) && isValidId(reportId) && isTutorOwner(tutorId);
+      }
+    }
+  }
+}

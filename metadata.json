@@ -1,0 +1,6 @@
+{
+  "name": "TutorFlow AI",
+  "description": "Manage students, log session attendance, generate AI parent progress reports, and automate monthly tuition fee reminders.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
