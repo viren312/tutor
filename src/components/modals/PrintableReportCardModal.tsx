@@ -5,6 +5,7 @@ import { Button } from '../ui/button';
 import { Label, Textarea } from '../ui/input';
 import { getStudentSummary } from '../../utils/tutorflowMath';
 import type { SessionLog, Student, TutorProfile } from '../../types/tutorflow';
+import guruLogLogo from '../../assets/images/gurulog-logo.png';
 
 interface PrintableReportCardModalProps {
   student: Student | null;
@@ -74,7 +75,7 @@ export function PrintableReportCardModal({
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 overflow-hidden shrink-0">
                 <img
-                  src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                  src={guruLogLogo}
                   alt="guruLog AI logo"
                   className="h-full w-full object-cover object-center scale-[1.22]"
                 />

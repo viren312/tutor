@@ -11,6 +11,7 @@ import { Check, AlertCircle, Moon, Sun, CheckCircle2 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
 import { Button } from '../ui/button';
 import { Input, Label } from '../ui/input';
+import guruLogLogo from '../../assets/images/gurulog-logo.png';
 
 interface LoginGateProps {
   darkMode?: boolean;
@@ -146,7 +147,7 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
         <div className="relative z-10 flex items-center gap-2.5">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-white/20 overflow-hidden shrink-0">
             <img
-              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              src={guruLogLogo}
               alt="guruLog AI logo"
               className="h-full w-full object-cover object-center scale-[1.22]"
             />
@@ -197,16 +198,16 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
           </button>
         )}
         <div className="w-full max-w-md space-y-6">
-          {/* Mobile brand mark */}
-          <div className="flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
+          {/* Brand mark shown on mobile and right desktop panel */}
+          <div className="flex items-center gap-3">
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
               <img
-                src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                src={guruLogLogo}
                 alt="guruLog AI logo"
                 className="h-full w-full object-cover object-center scale-[1.22]"
               />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+            <span className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
               guruLog AI
             </span>
           </div>

@@ -51,6 +51,7 @@ import { UpiReminderModal } from './components/modals/UpiReminderModal';
 import { PrintableReportCardModal } from './components/modals/PrintableReportCardModal';
 import { Dialog } from './components/ui/dialog';
 import { Button } from './components/ui/button';
+import guruLogLogo from './assets/images/gurulog-logo.png';
 
 const THEME_STORAGE_KEY = 'tutorflow_theme';
 
@@ -359,7 +360,7 @@ function GuruLogWorkspace() {
         <div className="flex flex-col items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
             <img
-              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              src={guruLogLogo}
               alt="guruLog AI logo"
               className="h-full w-full object-cover object-center scale-[1.22]"
             />
@@ -434,7 +435,7 @@ function GuruLogWorkspace() {
           <div className="flex items-center gap-3">
             <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
               <img
-                src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                src={guruLogLogo}
                 alt="guruLog AI logo"
                 className="h-full w-full object-cover object-center scale-[1.22]"
               />

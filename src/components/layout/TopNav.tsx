@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import type { NavPage } from '../../types/tutorflow';
 import { cn } from '../../lib/utils';
+import guruLogLogo from '../../assets/images/gurulog-logo.png';
 
 interface TopNavProps {
   brandName: string;
@@ -58,7 +59,7 @@ export function TopNav({
         >
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
             <img
-              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              src={guruLogLogo}
               alt="guruLog AI logo"
               className="h-full w-full object-cover object-center scale-[1.22]"
             />
