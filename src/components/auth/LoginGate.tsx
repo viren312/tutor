@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import {
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
-import { GraduationCap, Check, AlertCircle, Moon, Sun } from 'lucide-react';
+import { Check, AlertCircle, Moon, Sun, CheckCircle2 } from 'lucide-react';
 import { auth, googleProvider } from '../../lib/firebase';
 import { Button } from '../ui/button';
 import { Input, Label } from '../ui/input';
@@ -23,6 +24,7 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [bannerError, setBannerError] = useState(false);
 
   const handleGoogleSignIn = async () => {
@@ -47,9 +49,30 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
     }
   };
 
+  const handleForgotPassword = async () => {
+    setError('');
+    setNotice('');
+    if (!email.trim()) {
+      setError('Enter your email address above first, then click Forgot password.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await sendPasswordResetEmail(auth, email.trim());
+      setNotice(
+        'If an email/password account exists for that address, a reset link has been sent. If you normally sign in with Google, use "Continue with Google" above.',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to send password reset email.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleEmailSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
+    setNotice('');
     if (!email.trim() || !password) {
       setError('Enter both your email address and password.');
       return;
@@ -76,10 +99,18 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
         setError(
           'Email/Password login is not enabled yet. Enable it in Firebase Console > Authentication > Sign-in method, or use Google Sign-In above.',
         );
-      } else if (code === 'auth/invalid-credential' || code === 'auth/wrong-password') {
-        setError('Invalid email or password. Please check your credentials and try again.');
+      } else if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        setError(
+          'No matching email/password login was found, or the password is incorrect. If you previously signed in with Google (no password set yet), click "Continue with Google" above — or switch to "Create Account" for a new email login.',
+        );
       } else if (code === 'auth/email-already-in-use') {
-        setError('An account with this email already exists. Switch to Sign In.');
+        setError(
+          'An account with this email already exists (possibly linked to Google Sign-In). Use "Continue with Google" above, or sign in with your password.',
+        );
       } else {
         setError(err instanceof Error ? err.message : 'Authentication failed.');
       }
@@ -107,8 +138,12 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
         />
 
         <div className="relative z-10 flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 text-white shrink-0">
-            <GraduationCap className="h-5 w-5" />
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-white/20 overflow-hidden shrink-0">
+            <img
+              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              alt="guruLog AI logo"
+              className="h-full w-full object-cover object-center scale-[1.22]"
+            />
           </span>
           <span className="font-display text-lg font-bold tracking-tight whitespace-nowrap">
             guruLog AI
@@ -158,8 +193,12 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
         <div className="w-full max-w-md space-y-6">
           {/* Mobile brand mark */}
           <div className="flex items-center gap-2.5 lg:hidden">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white shrink-0">
-              <GraduationCap className="h-5 w-5" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
+              <img
+                src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                alt="guruLog AI logo"
+                className="h-full w-full object-cover object-center scale-[1.22]"
+              />
             </span>
             <span className="font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
               guruLog AI
@@ -272,7 +311,19 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
               </div>
 
               <div>
-                <Label htmlFor="gate-password">Password</Label>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="gate-password">Password</Label>
+                  {mode === 'signin' && (
+                    <button
+                      type="button"
+                      onClick={handleForgotPassword}
+                      disabled={loading}
+                      className="mb-1.5 text-xs font-medium text-emerald-700 hover:underline dark:text-emerald-400 cursor-pointer"
+                    >
+                      Forgot password?
+                    </button>
+                  )}
+                </div>
                 <Input
                   id="gate-password"
                   type="password"
@@ -283,6 +334,16 @@ export function LoginGate({ darkMode = false, onToggleDarkMode, onAuthSuccess }:
                   required
                 />
               </div>
+
+              {notice && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2.5 text-xs text-emerald-900 dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-200"
+                >
+                  <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600 dark:text-emerald-400" />
+                  <span>{notice}</span>
+                </div>
+              )}
 
               {error && (
                 <div

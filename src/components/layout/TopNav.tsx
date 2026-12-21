@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  GraduationCap,
   Moon,
   Sun,
   LogOut,
@@ -57,8 +56,12 @@ export function TopNav({
           className="flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 rounded-lg max-w-[200px] sm:max-w-[260px]"
           title={brandName || 'guruLog AI'}
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white shrink-0 dark:bg-emerald-500 dark:text-slate-950">
-            <GraduationCap className="h-4.5 w-4.5" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
+            <img
+              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              alt="guruLog AI logo"
+              className="h-full w-full object-cover object-center scale-[1.22]"
+            />
           </span>
           <span className="truncate font-display text-lg font-bold tracking-tight text-slate-900 dark:text-white">
             {brandName || 'guruLog AI'}

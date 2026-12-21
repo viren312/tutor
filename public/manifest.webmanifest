@@ -8,9 +8,9 @@
   "background_color": "#f8fafc",
   "icons": [
     {
-      "src": "/gurulog-icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/assets/aistudio/gurulog_ai_app_logo_a406dc05.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

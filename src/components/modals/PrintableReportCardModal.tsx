@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Printer, GraduationCap } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import { Dialog } from '../ui/dialog';
 import { Button } from '../ui/button';
 import { Label, Textarea } from '../ui/input';
@@ -72,8 +72,12 @@ export function PrintableReportCardModal({
         >
           <div className="flex items-start justify-between gap-4 border-b border-slate-200 pb-4">
             <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shrink-0">
-                <GraduationCap className="h-5 w-5" />
+              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 overflow-hidden shrink-0">
+                <img
+                  src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+                  alt="guruLog AI logo"
+                  className="h-full w-full object-cover object-center scale-[1.22]"
+                />
               </span>
               <div>
                 <h3 className="font-display text-lg font-bold text-slate-900">

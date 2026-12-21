@@ -5,7 +5,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { onAuthStateChanged, signOut, type User } from 'firebase/auth';
-import { GraduationCap, AlertCircle, CheckCircle2, LogOut, Pencil, X } from 'lucide-react';
+import { AlertCircle, AlertTriangle, CheckCircle2, LogOut, Pencil, X } from 'lucide-react';
 import { auth } from './lib/firebase';
 import {
   createReportRecord,
@@ -347,8 +347,12 @@ function TutorFlowWorkspace() {
     return (
       <div className="flex min-h-screen items-center justify-center bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
         <div className="flex flex-col items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white">
-            <GraduationCap className="h-6 w-6" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white ring-1 ring-slate-200 dark:ring-slate-700 overflow-hidden shrink-0">
+            <img
+              src="/assets/aistudio/gurulog_ai_app_logo_a406dc05.png"
+              alt="guruLog AI logo"
+              className="h-full w-full object-cover object-center scale-[1.22]"
+            />
           </span>
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
             Loading guruLog AI...
@@ -595,13 +599,16 @@ function TutorFlowWorkspace() {
         maxWidthClassName="max-w-md"
       >
         <div className="space-y-4">
-          <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
-            Make sure you have saved any attendance changes before signing out.
-            {user.email && (
-              <p className="mt-1 font-medium text-amber-950 dark:text-amber-100">
-                Account: {user.email}
-              </p>
-            )}
+          <div className="flex items-start gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-900 dark:border-amber-900/60 dark:bg-amber-950/40 dark:text-amber-200">
+            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+            <div>
+              <p>Make sure you have saved any attendance changes before signing out.</p>
+              {user.email && (
+                <p className="mt-1 font-medium text-amber-950 dark:text-amber-100">
+                  Account: {user.email}
+                </p>
+              )}
+            </div>
           </div>
           <div className="flex justify-end gap-2.5">
             <Button
