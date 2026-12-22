@@ -120,6 +120,22 @@ function GuruLogWorkspace() {
     }
   }, [darkMode]);
 
+  const formatWorkspaceError = useCallback((err: unknown): string => {
+    const raw = err instanceof Error ? err.message : 'Unable to load workspace from Firestore.';
+    try {
+      const parsed = JSON.parse(raw) as { error?: string; authInfo?: { emailVerified?: boolean } };
+      if (parsed && typeof parsed.error === 'string') {
+        if (parsed.error.includes('Missing or insufficient permissions') && parsed.authInfo?.emailVerified === false) {
+          return 'Please verify your email address first before accessing your workspace.';
+        }
+        return parsed.error;
+      }
+    } catch {
+      // Not JSON, fall back to raw message
+    }
+    return raw;
+  }, []);
+
   const loadWorkspace = useCallback(async (fbUser: User) => {
     setDataLoading(true);
     try {
@@ -136,30 +152,68 @@ function GuruLogWorkspace() {
       setSessions(workspace.sessions);
       setReports(workspace.reports);
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Unable to load workspace from Firestore.';
-      showBanner('error', message);
+      if (!fbUser.emailVerified) {
+        setEmailVerifiedState(false);
+        return;
+      }
+      showBanner('error', formatWorkspaceError(err));
     } finally {
       setDataLoading(false);
     }
-  }, [showBanner]);
+  }, [formatWorkspaceError, showBanner]);
 
   // Mandatory Auth listener
   useEffect(() => {
-    const unsub = onAuthStateChanged(auth, (fbUser) => {
+    let active = true;
+    const unsub = onAuthStateChanged(auth, async (fbUser) => {
+      if (!active) return;
       setUser(fbUser);
-      setEmailVerifiedState(Boolean(fbUser?.emailVerified));
       setVerifyMessage(null);
-      setAuthReady(true);
-      if (fbUser && fbUser.emailVerified) {
-        void loadWorkspace(fbUser);
-      } else {
+      if (!fbUser) {
+        setEmailVerifiedState(false);
         setProfile(null);
         setStudents([]);
         setSessions([]);
         setReports([]);
+        setAuthReady(true);
+        return;
       }
+
+      if (fbUser.emailVerified) {
+        setEmailVerifiedState(true);
+        setAuthReady(true);
+        void loadWorkspace(fbUser);
+        return;
+      }
+
+      // Refresh once in case the user verified their email in another tab and reloaded
+      try {
+        await fbUser.reload();
+        if (!active) return;
+        if (fbUser.emailVerified) {
+          await fbUser.getIdToken(true);
+          if (!active) return;
+          setEmailVerifiedState(true);
+          setAuthReady(true);
+          void loadWorkspace(fbUser);
+          return;
+        }
+      } catch {
+        // Stay on the verification gate where the user can retry or resend
+      }
+
+      if (!active) return;
+      setEmailVerifiedState(false);
+      setProfile(null);
+      setStudents([]);
+      setSessions([]);
+      setReports([]);
+      setAuthReady(true);
     });
-    return () => unsub();
+    return () => {
+      active = false;
+      unsub();
+    };
   }, [loadWorkspace]);
 
   const stats = useMemo(
@@ -452,7 +506,7 @@ function GuruLogWorkspace() {
 
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
             To protect your students&rsquo; and parents&rsquo; records, please verify{' '}
-            <strong className="text-slate-900 dark:text-white">{user.email}</strong> by clicking the link we sent to your inbox before accessing your workspace.
+            <strong className="text-slate-900 dark:text-white">{user.email}</strong> before accessing your workspace. Click the verification link in your inbox (or spam folder), or tap below to send a fresh link.
           </p>
 
           {verifyMessage && (
@@ -482,7 +536,7 @@ function GuruLogWorkspace() {
               disabled={verifyBusy}
             >
               <RefreshCw className="h-4 w-4" />
-              Resend Verification Email
+              Send / Resend Verification Email
             </Button>
             <Button
               type="button"
